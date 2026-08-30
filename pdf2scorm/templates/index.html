@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>__PDF2SCORM_TITLE__</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="viewer" id="viewer">
+    <section class="stage" id="stage" tabindex="-1" aria-label="Document pages">
+      <button id="sidePrevBtn" class="side-nav side-nav-prev" type="button" title="Previous page" aria-label="Previous page"></button>
+      <button id="mobileExitFullscreenBtn" class="mobile-fullscreen-exit" type="button" title="Exit fullscreen" aria-label="Exit fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5"/></svg>
+      </button>
+      <div class="book" id="book"></div>
+      <button id="sideNextBtn" class="side-nav side-nav-next" type="button" title="Next page" aria-label="Next page"></button>
+      <div class="mobile-fullscreen-nav" aria-label="Fullscreen page controls">
+        <button id="mobileFullscreenPrevBtn" class="mobile-fullscreen-nav-btn" type="button" title="Previous page" aria-label="Previous page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-7 6 7 6V6z"/></svg>
+        </button>
+        <button id="mobileFullscreenNextBtn" class="mobile-fullscreen-nav-btn" type="button" title="Next page" aria-label="Next page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l7 6-7 6V6z"/></svg>
+        </button>
+      </div>
+    </section>
+    <footer class="toolbar" aria-label="Flipbook controls">
+      <div class="toolbar-group nav-controls">
+        <button id="firstBtn" class="icon-btn" type="button" title="First page" aria-label="First page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 6l-7 6 7 6V6z"/></svg>
+        </button>
+        <button id="prevBtn" class="icon-btn" type="button" title="Previous page" aria-label="Previous page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-7 6 7 6V6z"/></svg>
+        </button>
+      </div>
+      <div class="toolbar-group page-controls">
+        <label class="page-jump">
+          <span>Page</span>
+          <input id="pageInput" type="number" min="1" value="1" aria-label="Page number">
+          <span id="pageTotal">/ 1</span>
+        </label>
+      </div>
+      <div class="toolbar-group nav-controls">
+        <button id="nextBtn" class="icon-btn" type="button" title="Next page" aria-label="Next page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l7 6-7 6V6z"/></svg>
+        </button>
+        <button id="lastBtn" class="icon-btn" type="button" title="Last page" aria-label="Last page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 6l7 6-7 6V6z"/></svg>
+        </button>
+      </div>
+      <div class="toolbar-divider" aria-hidden="true"></div>
+      <div class="toolbar-group view-controls">
+        <button id="zoomOutBtn" class="icon-btn" type="button" title="Zoom out" aria-label="Zoom out">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M8 10.5h5M15.5 15.5L21 21"/></svg>
+        </button>
+        <span class="metric-readout" title="Zoom level"><span class="metric-label">Zoom</span><span id="zoomText" class="metric-value" aria-live="polite">110%</span></span>
+        <button id="fitBtn" class="icon-btn" type="button" title="Fit page" aria-label="Fit page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4M8 12h8"/></svg>
+        </button>
+        <button id="zoomInBtn" class="icon-btn" type="button" title="Zoom in" aria-label="Zoom in">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M10.5 8v5M8 10.5h5M15.5 15.5L21 21"/></svg>
+        </button>
+        <button id="modeBtn" class="icon-btn wide-icon-btn" type="button" title="Toggle one or two page mode" aria-label="Toggle one or two page mode">
+          <svg class="mode-icon mode-icon-spread" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h6.5c1.1 0 1.8.3 2.5 1v12c-.7-.7-1.4-1-2.5-1H4V5.5zM20 5.5h-6.5c-1.1 0-1.8.3-2.5 1v12c.7-.7 1.4-1 2.5-1H20V5.5z"/></svg>
+          <span id="modeText" class="mode-text">Spread</span>
+        </button>
+        <button id="fullscreenBtn" class="icon-btn" type="button" title="Toggle fullscreen" aria-label="Toggle fullscreen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+        </button>
+      </div>
+      <div class="progress-wrap" aria-label="Reading progress">
+        <span class="metric-label">Read</span>
+        <progress id="progressBar" max="100" value="0"></progress>
+        <span id="progressText" class="metric-value">0%</span>
+      </div>
+    </footer>
+  </main>
+  <script>
+    window.PDF2SCORM_CONFIG = __PDF2SCORM_CONFIG__;
+  </script>
+  <script src="js/scorm.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

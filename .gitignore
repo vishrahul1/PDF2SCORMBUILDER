@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments and local installs
+.venv/
+venv/
+env/
+*.egg-info/
+
+# Build and packaging outputs
+build/
+dist/
+build_assets/
+*.spec
+
+# Generated SCORM/PDF output artifacts
+source.pdf
+source_scorm12_flipbook/
+source_scorm12_flipbook.zip
+*_scorm12_flipbook/
+*_scorm12_flipbook.zip
+
+# Local reference/sample SCORM packages
+MAESTRO_CHE_ATOSTR_2_AAP_CONCEPT/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

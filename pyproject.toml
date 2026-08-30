@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pdf2scorm"
+version = "1.0.0"
+description = "Convert PDFs into offline HTML flipbooks packaged as SCORM 1.2 ZIP files."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "PyMuPDF>=1.24.0",
+]
+
+[project.optional-dependencies]
+test = [
+  "pytest>=8.0.0",
+]
+gui = [
+  "PySide6>=6.7.0",
+]
+exe = [
+  "PyInstaller>=6.0.0",
+]
+
+[project.scripts]
+pdf2scorm = "pdf2scorm.cli:main"
+pdf2scorm-ui = "pdf2scorm.gui:main"
+
+[tool.setuptools.package-data]
+pdf2scorm = ["templates/index.html", "templates/css/style.css", "templates/js/app.js", "templates/js/scorm.js"]
+
+[tool.setuptools.packages.find]
+include = ["pdf2scorm*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
