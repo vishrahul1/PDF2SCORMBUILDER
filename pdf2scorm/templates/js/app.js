@@ -41,7 +41,10 @@
     page: clampPage(persisted.page || 1),
     highest: clampPage(persisted.highest || persisted.page || 1),
     totalPages: config.totalPages,
-    viewMode: persisted.viewMode || config.desktopViewMode || "spread",
+    viewMode: persisted.viewModeUserSet && persisted.viewMode
+      ? persisted.viewMode
+      : config.desktopViewMode || "spread",
+    viewModeUserSet: Boolean(persisted.viewModeUserSet),
     zoom: Number.isFinite(persisted.zoom) ? clampZoom(persisted.zoom) : DEFAULT_ZOOM,
     animating: false,
     completed: Boolean(persisted.completed)
@@ -112,7 +115,7 @@
       return;
     }
     event.preventDefault();
-    setZoom(state.zoom + (event.deltaY < 0 ? 0.1 : -0.1));
+    setZoom(state.zoom + (event.deltaY < 0 ? 0.1 : -0.1), event.clientX, event.clientY);
   }, { passive: false });
 
   stage.addEventListener("pointerdown", function (event) {
@@ -250,13 +253,6 @@
     sheet.className = "flip-sheet " + direction + (visualMode === "single" ? " single" : "");
     sheet.style.setProperty("--page-ratio", String(pageRatio(frontPage || backPage || targetPageValue)));
     sheet.style.setProperty("--page-width", pageWidth(visualMode) + "px");
-    if (visualMode === "spread") {
-      var width = pageWidth("spread");
-      sheet.style.left = "0px";
-      sheet.style.right = "auto";
-      sheet.style.width = (width * 2 + 14) + "px";
-      sheet.style.height = (width / pageRatio(frontPage || backPage || targetPageValue)) + "px";
-    }
     sheet.appendChild(createFlipFace("front", frontPage));
     sheet.appendChild(createFlipFace("back", backPage));
     sheet.appendChild(createDecor("turn-shadow"));
@@ -353,24 +349,18 @@
   }
 
   function playSpreadFlip(sheet, direction, previousPageValue, targetPageValue, visualMode) {
-    var width = pageWidth("spread");
-    var gap = 14;
-    var duration = Math.max(160, config.animationDurationMs || 350);
-    var front = sheet.querySelector(".flip-face.front");
-    var back = sheet.querySelector(".flip-face.back");
+    var duration = Math.max(160, config.animationDurationMs || 500);
     var shadow = sheet.querySelector(".turn-shadow");
     var curl = sheet.querySelector(".page-curl");
     var wave = sheet.querySelector(".cloth-wave");
     var midCommitted = false;
     var start = performance.now();
 
-    initializeSpreadFlipLayers(direction, width, gap, front, back, shadow, curl, wave);
+    sheet.style.transform = "rotateY(0deg)";
 
     function frame(now) {
       var raw = Math.min(1, (now - start) / duration);
       var p = easeReference(raw);
-      var travel = Math.ceil(width * p);
-      var foldTravel = (width + gap) * p;
 
       if (!midCommitted && p >= 0.5) {
         midCommitted = true;
@@ -380,7 +370,7 @@
         save(true);
       }
 
-      applySpreadFlipFrame(direction, width, gap, travel, foldTravel, p, front, back, shadow, curl, wave);
+      applySpreadFlipFrame(direction, p, sheet, shadow, curl, wave);
 
       if (raw < 1) {
         window.requestAnimationFrame(frame);
@@ -400,74 +390,16 @@
     window.requestAnimationFrame(frame);
   }
 
-  function initializeSpreadFlipLayers(direction, width, gap, front, back, shadow, curl, wave) {
-    [front, back].forEach(function (face) {
-      face.style.width = "0px";
-      face.style.height = "100%";
-      face.style.left = "";
-      face.style.right = "";
-      face.style.transform = "";
-      face.style.filter = "";
-      face.style.opacity = "1";
-      face.classList.remove("front-flipping", "back-flipping");
-    });
-    shadow.style.width = "0px";
-    shadow.style.opacity = "0";
-    curl.style.opacity = "0";
-    wave.style.opacity = "0";
-    if (direction === "next") {
-      front.classList.add("front-flipping");
-      back.classList.add("front-flipping");
-      front.style.left = (width + gap) + "px";
-      front.style.width = width + "px";
-      back.style.left = (width + gap) + "px";
-    } else {
-      front.classList.add("back-flipping");
-      back.classList.add("back-flipping");
-      front.style.left = "0px";
-      front.style.width = width + "px";
-      back.style.left = "0px";
-    }
-  }
-
-  function applySpreadFlipFrame(direction, width, gap, travel, foldTravel, p, front, back, shadow, curl, wave) {
-    var frontWidth = Math.max(0, width - travel);
-    var backWidth = Math.min(width, travel);
-    var shadowWidth = Math.min(travel, 600);
-    var fadeProgress = p >= 0.9 ? (p - 0.9) / 0.1 : 0;
-    var shadowOpacity = p >= 0.9 ? 1 - fadeProgress * 0.6 : 1;
-    var introProgress = Math.min(1, p / 0.08);
-    var curlOpacity = (p >= 0.9 ? 0.64 - fadeProgress * 0.64 : 0.64) * introProgress;
-    var waveOpacity = (p >= 0.9 ? 0.2 - fadeProgress * 0.2 : 0.2) * introProgress;
-
-    if (direction === "next") {
-      front.style.left = (width + gap - foldTravel) + "px";
-      front.style.width = frontWidth + "px";
-      front.style.transform = "";
-      back.style.left = (width + gap - foldTravel) + "px";
-      back.style.width = backWidth + "px";
-      back.style.transform = "";
-      shadow.style.left = Math.max(0, width + gap - foldTravel - shadowWidth / 2) + "px";
-      shadow.style.right = "";
-      curl.style.left = Math.max(0, width + gap - foldTravel - 10) + "px";
-      wave.style.transform = "translateX(" + (44 - p * 88).toFixed(1) + "%)";
-    } else {
-      front.style.left = foldTravel + "px";
-      front.style.width = frontWidth + "px";
-      front.style.transform = "";
-      back.style.left = foldTravel + "px";
-      back.style.width = backWidth + "px";
-      back.style.transform = "";
-      shadow.style.left = Math.max(0, foldTravel - shadowWidth / 2) + "px";
-      shadow.style.right = "";
-      curl.style.left = Math.max(0, Math.min(width * 2 + gap - 20, foldTravel - 10)) + "px";
-      wave.style.transform = "translateX(" + (-44 + p * 88).toFixed(1) + "%)";
-    }
-
-    shadow.style.width = shadowWidth + "px";
-    shadow.style.opacity = Math.max(0, shadowOpacity).toFixed(2);
-    curl.style.opacity = Math.max(0, curlOpacity).toFixed(2);
-    wave.style.opacity = Math.max(0, waveOpacity).toFixed(2);
+  function applySpreadFlipFrame(direction, p, sheet, shadow, curl, wave) {
+    var angle = direction === "next" ? -180 * p : 180 * p;
+    var lift = Math.sin(Math.PI * p);
+    sheet.style.transform = "rotateY(" + angle.toFixed(2) + "deg) translateZ(" + (lift * 10).toFixed(2) + "px)";
+    shadow.style.transform = "scaleX(" + (0.65 + lift * 0.45).toFixed(3) + ")";
+    shadow.style.opacity = (0.16 + lift * 0.38).toFixed(3);
+    curl.style.transform = "scaleX(" + (0.8 + lift * 0.6).toFixed(3) + ")";
+    curl.style.opacity = (0.24 + lift * 0.46).toFixed(3);
+    wave.style.transform = "translateX(" + ((direction === "next" ? 1 : -1) * (1 - p) * 22).toFixed(1) + "%)";
+    wave.style.opacity = (lift * 0.2).toFixed(3);
   }
 
   function easeReference(value) {
@@ -500,13 +432,14 @@
 
   function toggleMode() {
     state.viewMode = state.viewMode === "spread" ? "single" : "spread";
+    state.viewModeUserSet = true;
     render();
     save(true);
   }
 
-  function setZoom(value) {
+  function setZoom(value, clientX, clientY) {
     var oldZoom = state.zoom;
-    var anchor = captureViewportAnchor();
+    var anchor = captureViewportAnchor(clientX, clientY);
     state.zoom = clampZoom(value);
     if (oldZoom === state.zoom) {
       updateControls();
@@ -668,10 +601,16 @@
     return !window.matchMedia("(max-width: 760px)").matches;
   }
 
-  function captureViewportAnchor() {
+  function captureViewportAnchor(clientX, clientY) {
+    var stageRect = stage.getBoundingClientRect();
+    var bookRect = book.getBoundingClientRect();
+    var localX = Number.isFinite(clientX) ? clientX - stageRect.left : stage.clientWidth / 2;
+    var localY = Number.isFinite(clientY) ? clientY - stageRect.top : stage.clientHeight / 2;
     return {
-      xRatio: stage.scrollWidth > 0 ? (stage.scrollLeft + stage.clientWidth / 2) / stage.scrollWidth : 0.5,
-      yRatio: stage.scrollHeight > 0 ? (stage.scrollTop + stage.clientHeight / 2) / stage.scrollHeight : 0.5
+      xRatio: bookRect.width > 0 ? (stageRect.left + localX - bookRect.left) / bookRect.width : 0.5,
+      yRatio: bookRect.height > 0 ? (stageRect.top + localY - bookRect.top) / bookRect.height : 0.5,
+      localX: localX,
+      localY: localY
     };
   }
 
@@ -679,8 +618,12 @@
     window.requestAnimationFrame(function () {
       var maxLeft = Math.max(0, stage.scrollWidth - stage.clientWidth);
       var maxTop = Math.max(0, stage.scrollHeight - stage.clientHeight);
-      stage.scrollLeft = Math.max(0, Math.min(maxLeft, anchor.xRatio * stage.scrollWidth - stage.clientWidth / 2));
-      stage.scrollTop = Math.max(0, Math.min(maxTop, anchor.yRatio * stage.scrollHeight - stage.clientHeight / 2));
+      var stageRect = stage.getBoundingClientRect();
+      var bookRect = book.getBoundingClientRect();
+      var anchorX = bookRect.left - stageRect.left + anchor.xRatio * bookRect.width;
+      var anchorY = bookRect.top - stageRect.top + anchor.yRatio * bookRect.height;
+      stage.scrollLeft = Math.max(0, Math.min(maxLeft, stage.scrollLeft + anchorX - anchor.localX));
+      stage.scrollTop = Math.max(0, Math.min(maxTop, stage.scrollTop + anchorY - anchor.localY));
     });
   }
 

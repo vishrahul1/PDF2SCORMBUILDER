@@ -31,7 +31,7 @@ class RuntimeBuilder:
                 for page in pages
             ],
             "completionThreshold": config.completion_threshold,
-            "desktopViewMode": config.desktop_view_mode,
+            "desktopViewMode": _desktop_view_mode(config.desktop_view_mode, pages),
             "mobileViewMode": config.mobile_view_mode,
             "animationEnabled": config.animation_enabled,
             "animationDurationMs": config.animation_duration_ms,
@@ -86,6 +86,14 @@ class RuntimeBuilder:
 
 def _document_id(pdf_info: PdfInfo) -> str:
     return f"{pdf_info.source_path.stem}_{pdf_info.page_count}".replace(" ", "_")
+
+
+def _desktop_view_mode(configured_mode: str, pages: list[PageAsset]) -> str:
+    if configured_mode != "auto":
+        return configured_mode
+    if pages and pages[0].width_px > pages[0].height_px:
+        return "single"
+    return "spread"
 
 
 def _html_escape(value: str) -> str:

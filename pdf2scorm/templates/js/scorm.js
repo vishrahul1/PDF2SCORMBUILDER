@@ -88,6 +88,7 @@
         page: state.page,
         highest: state.highest,
         viewMode: state.viewMode,
+        viewModeUserSet: state.viewModeUserSet,
         zoom: state.zoom,
         completed: state.completed
       };

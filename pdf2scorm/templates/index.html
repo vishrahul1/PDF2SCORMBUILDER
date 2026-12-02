@@ -8,6 +8,19 @@
 </head>
 <body>
   <main class="viewer" id="viewer">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">C</div>
+        <div class="brand-copy">
+          <strong>__PDF2SCORM_TITLE__</strong>
+        </div>
+      </div>
+      <div class="progress-wrap" aria-label="Course reading progress">
+        <span class="metric-label">Read</span>
+        <progress id="progressBar" max="100" value="0"></progress>
+        <span id="progressText" class="metric-value">0%</span>
+      </div>
+    </header>
     <section class="stage" id="stage" tabindex="-1" aria-label="Document pages">
       <button id="sidePrevBtn" class="side-nav side-nav-prev" type="button" title="Previous page" aria-label="Previous page"></button>
       <button id="mobileExitFullscreenBtn" class="mobile-fullscreen-exit" type="button" title="Exit fullscreen" aria-label="Exit fullscreen">
@@ -67,11 +80,6 @@
         <button id="fullscreenBtn" class="icon-btn" type="button" title="Toggle fullscreen" aria-label="Toggle fullscreen">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
         </button>
-      </div>
-      <div class="progress-wrap" aria-label="Reading progress">
-        <span class="metric-label">Read</span>
-        <progress id="progressBar" max="100" value="0"></progress>
-        <span id="progressText" class="metric-value">0%</span>
       </div>
     </footer>
   </main>

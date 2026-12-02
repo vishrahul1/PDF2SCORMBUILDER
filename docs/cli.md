@@ -10,7 +10,7 @@ Common options:
 
 ```text
 --title "Course Title"
---completion-threshold 90
+--completion-threshold 100
 --dpi 144
 --quality 88
 --image-format jpg

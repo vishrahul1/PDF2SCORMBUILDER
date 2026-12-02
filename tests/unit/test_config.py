@@ -11,7 +11,8 @@ def test_default_config_is_valid():
 
     assert config.dpi == 144
     assert config.jpeg_quality == 88
-    assert config.completion_threshold == 90
+    assert config.completion_threshold == 100
+    assert config.desktop_view_mode == "auto"
 
 
 @pytest.mark.parametrize(

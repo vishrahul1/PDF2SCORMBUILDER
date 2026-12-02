@@ -13,14 +13,14 @@ IMAGE_FORMATS = {"jpg", "jpeg", "png"}
 @dataclass(frozen=True)
 class ConversionConfig:
     title: str | None = None
-    completion_threshold: int = 90
+    completion_threshold: int = 100
     dpi: int = 144
     jpeg_quality: int = 88
     image_format: str = "jpg"
-    desktop_view_mode: str = "spread"
+    desktop_view_mode: str = "auto"
     mobile_view_mode: str = "single"
     animation_enabled: bool = True
-    animation_duration_ms: int = 350
+    animation_duration_ms: int = 500
     resume_enabled: bool = True
     watermark_path: Path | None = None
     watermark_position: str = "center"
@@ -46,8 +46,8 @@ class ConversionConfig:
             raise ConfigError("Watermark width percent must be between 1 and 100.")
         if not 0 <= self.watermark_transparency_percent <= 100:
             raise ConfigError("Watermark transparency percent must be between 0 and 100.")
-        if self.desktop_view_mode not in {"single", "spread"}:
-            raise ConfigError("Desktop view mode must be single or spread.")
+        if self.desktop_view_mode not in {"auto", "single", "spread"}:
+            raise ConfigError("Desktop view mode must be auto, single, or spread.")
         if self.mobile_view_mode != "single":
             raise ConfigError("Mobile view mode must be single.")
         if self.animation_duration_ms < 0:

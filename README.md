@@ -39,7 +39,7 @@ pdf2scorm convert source.pdf --output course.zip
 Useful options:
 
 ```text
-pdf2scorm convert source.pdf --output course.zip --title "Course Title" --completion-threshold 90 --dpi 144 --quality 88
+pdf2scorm convert source.pdf --output course.zip --title "Course Title" --completion-threshold 100 --dpi 144 --quality 88
 pdf2scorm convert source.pdf --output course.zip --watermark logo.png --watermark-transparency 90
 ```
 

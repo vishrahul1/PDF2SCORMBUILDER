@@ -17,7 +17,7 @@ def build_parser() -> argparse.ArgumentParser:
     convert.add_argument("source", help="Source PDF path.")
     convert.add_argument("--output", "-o", help="Output ZIP path.")
     convert.add_argument("--title", help="Course title.")
-    convert.add_argument("--completion-threshold", type=int, default=90, help="Completion threshold percentage.")
+    convert.add_argument("--completion-threshold", type=int, default=100, help="Completion threshold percentage.")
     convert.add_argument("--dpi", type=int, default=144, help="Render DPI.")
     convert.add_argument("--quality", type=int, default=88, help="JPEG quality.")
     convert.add_argument("--image-format", default="jpg", choices=["jpg", "jpeg", "png"], help="Rendered page image format.")
